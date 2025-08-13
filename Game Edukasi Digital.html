@@ -1,0 +1,708 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Bijak Digital - Game Edukasi Literasi Digital</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700&display=swap');
+        
+        body {
+            font-family: 'Poppins', sans-serif;
+            background-color: #f0f9ff;
+            overflow-x: hidden;
+        }
+        
+        .character-select {
+            transition: transform 0.3s, box-shadow 0.3s;
+        }
+        
+        .character-select:hover {
+            transform: scale(1.05);
+            box-shadow: 0 10px 25px rgba(0,0,0,0.1);
+        }
+        
+        .btn-primary {
+            background: linear-gradient(135deg, #3b82f6 0%, #1d4ed8 100%);
+            transition: all 0.3s;
+        }
+        
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 20px rgba(59, 130, 246, 0.3);
+        }
+        
+        .level-card {
+            transition: all 0.3s;
+            cursor: pointer;
+        }
+        
+        .level-card:hover {
+            transform: translateY(-5px);
+        }
+        
+        .question-card {
+            animation: slideIn 0.5s ease-out;
+        }
+        
+        @keyframes slideIn {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+        
+        .feedback-correct {
+            animation: correct 0.5s;
+        }
+        
+        .feedback-wrong {
+            animation: wrong 0.5s;
+        }
+        
+        @keyframes correct {
+            0% { background-color: #86efac; }
+            50% { background-color: #4ade80; }
+            100% { background-color: #86efac; }
+        }
+        
+        @keyframes wrong {
+            0% { background-color: #fca5a5; }
+            50% { background-color: #f87171; }
+            100% { background-color: #fca5a5; }
+        }
+        
+        .progress-bar {
+            transition: width 0.5s ease;
+        }
+    </style>
+</head>
+<body class="min-h-screen">
+    <!-- Main Game Container -->
+    <div class="container mx-auto px-4 py-8 max-w-4xl" id="game-container">
+        <!-- Home Screen -->
+        <div id="home-screen" class="text-center">
+            <div class="flex justify-center mb-6">
+                <img src="https://placehold.co/600x200/3b82f6/ffffff?text=Bijak+Digital" alt="Logo Bijak Digital dengan ilustrasi anak-anak menggunakan gadget secara bijak" class="h-32">
+            </div>
+            
+            <h1 class="text-4xl font-bold text-blue-600 mb-4">Bijak Digital</h1>
+            <p class="text-lg text-gray-700 mb-8">Game Edukasi Literasi Digital untuk Anak</p>
+            
+            <div class="bg-white rounded-xl shadow-lg p-6 mb-8">
+                <h2 class="text-2xl font-semibold text-gray-800 mb-4">Selamat datang!</h2>
+                <p class="text-gray-600 mb-6">Game ini akan membantumu memahami cara menggunakan internet dengan bijak dan aman.</p>
+                
+                <button onclick="startGame()" class="btn-primary text-white px-8 py-3 rounded-full font-bold text-lg">
+                    Mulai Game
+                </button>
+            </div>
+            
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-4 mb-8">
+                <div class="bg-blue-50 p-4 rounded-lg">
+                    <div class="text-blue-600 text-3xl mb-2">🔐</div>
+                    <h3 class="font-bold text-gray-800">Keamanan Digital</h3>
+                    <p class="text-sm text-gray-600">Belajar membuat kata sandi yang aman</p>
+                </div>
+                <div class="bg-green-50 p-4 rounded-lg">
+                    <div class="text-green-600 text-3xl mb-2">💬</div>
+                    <h3 class="font-bold text-gray-800">Etika Berkomentar</h3>
+                    <p class="text-sm text-gray-600">Berkomentar dengan sopan di internet</p>
+                </div>
+                <div class="bg-purple-50 p-4 rounded-lg">
+                    <div class="text-purple-600 text-3xl mb-2">🧐</div>
+                    <h3 class="font-bold text-gray-800">Mengenali Hoaks</h3>
+                    <p class="text-sm text-gray-600">Cara membedakan informasi benar dan palsu</p>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Character Selection -->
+        <div id="character-screen" class="hidden text-center">
+            <h2 class="text-3xl font-bold text-blue-600 mb-8">Pilih Karaktermu!</h2>
+            <p class="text-gray-600 mb-8">Kamu akan menemani karakter ini dalam petualangan digital</p>
+            
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-10">
+                <div class="character-select bg-white rounded-xl p-4 shadow-md cursor-pointer" onclick="selectCharacter('sandi')">
+                    <img src="https://placehold.co/200x200/3b82f6/ffffff?text=Sandi" alt="Karakter Sandi Si Cerdas dengan kacamata dan latar biru" class="w-full rounded-lg mb-4">
+                    <h3 class="text-xl font-bold text-gray-800">Sandi Si Cerdas</h3>
+                    <p class="text-gray-600">Ahli keamanan digital</p>
+                </div>
+                <div class="character-select bg-white rounded-xl p-4 shadow-md cursor-pointer" onclick="selectCharacter('etika')">
+                    <img src="https://placehold.co/200x200/10b981/ffffff?text=Etika" alt="Karakter Etika Si Bijak dengan senyum ramah dan latar hijau" class="w-full rounded-lg mb-4">
+                    <h3 class="text-xl font-bold text-gray-800">Etika Si Bijak</h3>
+                    <p class="text-gray-600">Pandai berkomunikasi</p>
+                </div>
+                <div class="character-select bg-white rounded-xl p-4 shadow-md cursor-pointer" onclick="selectCharacter('hoaks')">
+                    <img src="https://placehold.co/200x200/8b5cf6/ffffff?text=Hoaks" alt="Karakter Hoaks Si Peka dengan ekspresi curiga dan latar ungu" class="w-full rounded-lg mb-4">
+                    <h3 class="text-xl font-bold text-gray-800">Hoaks Si Peka</h3>
+                    <p class="text-gray-600">Jago mengenali berita palsu</p>
+                </div>
+            </div>
+            
+            <button onclick="backToHome()" class="bg-gray-200 text-gray-800 px-6 py-2 rounded-full font-medium mr-4">
+                Kembali
+            </button>
+        </div>
+        
+        <!-- Level Selection -->
+        <div id="level-screen" class="hidden">
+            <div class="flex justify-between items-center mb-8">
+                <h2 class="text-3xl font-bold text-blue-600">Pilih Level</h2>
+                <div class="flex items-center">
+                    <img id="selected-character-img" src="" alt="Karakter yang dipilih" class="w-12 h-12 rounded-full border-2 border-white shadow-md mr-2">
+                    <span id="selected-character-name" class="font-medium"></span>
+                </div>
+            </div>
+            
+            <p class="text-gray-600 mb-6">Selesaikan semua level untuk menjadi ahli literasi digital!</p>
+            
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                <div class="level-card bg-white rounded-xl p-6 shadow-md" onclick="startLevel(1)">
+                    <div class="flex items-start">
+                        <div class="bg-blue-100 text-blue-600 w-12 h-12 rounded-lg flex items-center justify-center mr-4 text-2xl">1</div>
+                        <div>
+                            <h3 class="text-xl font-bold text-gray-800 mb-2">Keamanan Kata Sandi</h3>
+                            <p class="text-gray-600 text-sm">Belajar membuat kata sandi yang kuat dan aman untuk melindungi akunmu</p>
+                        </div>
+                    </div>
+                    <div class="mt-4 flex justify-between items-center">
+                        <div class="text-sm text-gray-500">5 tantangan</div>
+                        <div class="w-24 bg-gray-200 rounded-full h-2">
+                            <div id="progress-level1" class="progress-bar bg-blue-500 h-2 rounded-full" style="width:0%"></div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="level-card bg-white rounded-xl p-6 shadow-md" onclick="startLevel(2)">
+                    <div class="flex items-start">
+                        <div class="bg-green-100 text-green-600 w-12 h-12 rounded-lg flex items-center justify-center mr-4 text-2xl">2</div>
+                        <div>
+                            <h3 class="text-xl font-bold text-gray-800 mb-2">Etika Berkomentar</h3>
+                            <p class="text-gray-600 text-sm">Pahami cara berkomentar yang baik dan sopan di media sosial</p>
+                        </div>
+                    </div>
+                    <div class="mt-4 flex justify-between items-center">
+                        <div class="text-sm text-gray-500">5 tantangan</div>
+                        <div class="w-24 bg-gray-200 rounded-full h-2">
+                            <div id="progress-level2" class="progress-bar bg-green-500 h-2 rounded-full" style="width:0%"></div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="level-card bg-white rounded-xl p-6 shadow-md" onclick="startLevel(3)">
+                    <div class="flex items-start">
+                        <div class="bg-purple-100 text-purple-600 w-12 h-12 rounded-lg flex items-center justify-center mr-4 text-2xl">3</div>
+                        <div>
+                            <h3 class="text-xl font-bold text-gray-800 mb-2">Mengenali Hoaks</h3>
+                            <p class="text-gray-600 text-sm">Latih kemampuanmu untuk membedakan informasi benar dan palsu</p>
+                        </div>
+                    </div>
+                    <div class="mt-4 flex justify-between items-center">
+                        <div class="text-sm text-gray-500">5 tantangan</div>
+                        <div class="w-24 bg-gray-200 rounded-full h-2">
+                            <div id="progress-level3" class="progress-bar bg-purple-500 h-2 rounded-full" style="width:0%"></div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="level-card bg-white rounded-xl p-6 shadow-md opacity-70">
+                    <div class="flex items-start">
+                        <div class="bg-yellow-100 text-yellow-600 w-12 h-12 rounded-lg flex items-center justify-center mr-4 text-2xl">4</div>
+                        <div>
+                            <h3 class="text-xl font-bold text-gray-800 mb-2">Internet Bijak</h3>
+                            <p class="text-gray-600 text-sm">Belajar menggunakan internet dengan bijak (Segera hadir!)</p>
+                        </div>
+                    </div>
+                    <div class="mt-4">
+                        <span class="bg-yellow-100 text-yellow-600 text-xs px-2 py-1 rounded">Coming Soon</span>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="mt-8 text-center">
+                <button onclick="backToCharacters()" class="bg-gray-200 text-gray-800 px-6 py-2 rounded-full font-medium">
+                    Ganti Karakter
+                </button>
+            </div>
+        </div>
+        
+        <!-- Question Screen -->
+        <div id="question-screen" class="hidden">
+            <div class="flex justify-between items-center mb-6">
+                <div>
+                    <h2 id="level-title" class="text-2xl font-bold text-blue-600"></h2>
+                    <p id="level-description" class="text-gray-600"></p>
+                </div>
+                <div class="flex items-center">
+                    <div class="mr-4">
+                        <div class="text-sm text-gray-500 mb-1">Skor</div>
+                        <div id="score" class="font-bold text-lg">0</div>
+                    </div>
+                    <img id="game-character-img" src="" alt="Karakter pemain" class="w-12 h-12 rounded-full border-2 border-white shadow-md">
+                </div>
+            </div>
+            
+            <div class="progress-container mb-6">
+                <div class="flex justify-between text-sm text-gray-500 mb-1">
+                    <span>Progress</span>
+                    <span id="question-counter">1/5</span>
+                </div>
+                <div class="w-full bg-gray-200 rounded-full h-3">
+                    <div id="level-progress" class="progress-bar bg-blue-500 h-3 rounded-full" style="width:20%"></div>
+                </div>
+            </div>
+            
+            <div id="question-card" class="question-card bg-white rounded-xl shadow-lg p-6 mb-6">
+                <div id="question-content" class="mb-6">
+                    <!-- Question content will be loaded here -->
+                </div>
+                
+                <div id="answer-options" class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <!-- Answer options will be loaded here -->
+                </div>
+            </div>
+            
+            <div id="feedback-area" class="hidden">
+                <!-- Feedback will be shown here -->
+            </div>
+            
+            <div id="next-button-area" class="hidden text-center mt-6">
+                <button id="next-btn" onclick="nextQuestion()" class="btn-primary text-white px-8 py-3 rounded-full font-bold">
+                    Lanjut
+                </button>
+            </div>
+        </div>
+        
+        <!-- Level Complete Screen -->
+        <div id="complete-screen" class="hidden text-center">
+            <div class="bg-white rounded-xl shadow-lg p-8 max-w-md mx-auto">
+                <div class="text-green-500 text-6xl mb-4">🎉</div>
+                <h2 class="text-2xl font-bold text-gray-800 mb-4">Level Selesai!</h2>
+                
+                <div class="mb-6">
+                    <div class="flex justify-between text-gray-600 mb-2">
+                        <span>Skor kamu:</span>
+                        <span id="final-score" class="font-bold">0</span>
+                    </div>
+                    <div class="flex justify-between text-gray-600 mb-2">
+                        <span>Jawaban benar:</span>
+                        <span id="correct-answers" class="font-bold">0/5</span>
+                    </div>
+                    <div class="flex justify-between text-gray-600">
+                        <span>Bintang:</span>
+                        <div id="stars-earned" class="flex">
+                            <!-- Stars will be added here -->
+                        </div>
+                    </div>
+                </div>
+                
+                <img id="character-complete-img" src="" alt="Karakter pemain merayakan" class="w-24 h-24 mx-auto mb-6 rounded-full border-4 border-yellow-400 shadow-md">
+                
+                <button onclick="backToLevels()" class="bg-gray-200 text-gray-800 px-6 py-2 rounded-full font-medium mr-4">
+                    Kembali ke Level
+                </button>
+                <button id="next-level-btn" class="btn-primary text-white px-6 py-2 rounded-full font-medium">
+                    Level Berikutnya
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Game Data
+        const gameData = {
+            selectedCharacter: null,
+            currentLevel: 1,
+            currentQuestion: 0,
+            score: 0,
+            correctAnswers: 0,
+            
+            levels: [
+                { // Level 1 - Keamanan Kata Sandi
+                    title: "Keamanan Kata Sandi", 
+                    description: "Pilih kata sandi yang paling aman untuk melindungi akunmu",
+                    questions: [
+                        {
+                            question: "Ayahmu meminta bantuan untuk membuat kata sandi yang aman untuk akun banknya. Manakah yang paling aman?",
+                            options: [
+                                { text: "123456", correct: false, feedback: "Kata sandi yang terlalu pendek dan mudah ditebak. Tidak aman!" },
+                                { text: "Ayah123", correct: false, feedback: "Mengandung nama panggilan dan angka sederhana. Masih mudah ditebak." },
+                                { text: "B4nk4y4h#2023", correct: true, feedback: "Bagus! Kombinasi huruf besar-kecil, angka, dan simbol membuatnya sangat aman." },
+                                { text: "bankayahabcd", correct: false, feedback: "Terlalu panjang tapi hanya huruf kecil saja. Kurang aman." }
+                            ]
+                        },
+                        {
+                            question: "Kamu ingin membuat kata sandi untuk akun game online. Manakah yang tepat?",
+                            options: [
+                                { text: "nama_kamu123", correct: false, feedback: "Mengandung nama asli. Sebaiknya dihindari!" },
+                                { text: "D1n0Run!2023", correct: true, feedback: "Bagus! Kompleks dengan huruf besar, angka dan simbol." },
+                                { text: "gameonline", correct: false, feedback: "Terlalu umum dan mudah ditebak hacker." },
+                                { text: "123game123", correct: false, feedback: "Terlalu sederhana dengan pola angka yang mudah." }
+                            ]
+                        },
+                        {
+                            question: "Temanmu membuat kata sandi 'iloveyou'. Apa yang akan kamu sarankan?",
+                            options: [
+                                { text: "Memang mudah diingat, tapi sebaiknya tambahkan angka dan simbol", correct: true, feedback: "Benar! Kata sandi umum harus dikombinasikan dengan angka dan simbol." },
+                                { text: "Biarkan saja, yang penting mudah diingat", correct: false, feedback: "Kata sandi umum mudah ditebak oleh hacker." },
+                                { text: "Ganti dengan tanggal lahirnya", correct: false, feedback: "Tanggal lahir juga mudah ditebak dan tidak aman." },
+                                { text: "Pakai saja password yang sama untuk semua akun", correct: false, feedback: "Sangat berbahaya! Jika satu akun diretas, semua akun akan terancam." }
+                            ]
+                        },
+                        {
+                            question: "Berikut tips membuat kata sandi yang baik, kecuali:",
+                            options: [
+                                { text: "Gunakan kombinasi huruf besar, kecil, angka dan simbol", correct: false },
+                                { text: "Buat panjang minimal 8 karakter", correct: false },
+                                { text: "Pakai informasi pribadi seperti nama atau tanggal lahir", correct: true, feedback: "Betul! Informasi pribadi mudah diketahui orang lain sehingga tidak aman." },
+                                { text: "Gunakan kata sandi berbeda untuk akun yang berbeda", correct: false }
+                            ]
+                        },
+                        {
+                            question: "Apa yang harus dilakukan jika kata sandimu mungkin bocor?",
+                            options: [
+                                { text: "Diam saja, mungkin tidak ada yang tahu", correct: false, feedback: "Tidak aman! Segera ganti kata sandi jika dicurigai bocor." },
+                                { text: "Segera ganti kata sandi tersebut", correct: true, feedback: "Tindakan tepat! Mengganti kata sandi melindungi akunmu." },
+                                { text: "Buat akun baru tapi pakai kata sandi yang sama", correct: false, feedback: "Tetap berbahaya jika kata sandinya bocor." },
+                                { text: "Memberitahu semua teman tentang bocornya password", correct: false, feedback: "Ini akan membuat lebih banyak orang tahu kata sandimu." }
+                            ]
+                        }
+                    ]
+                },
+                { // Level 2 - Etika Berkomentar
+                    title: "Etika Berkomentar", 
+                    description: "Pilih komentar yang paling sopan dan bijak di media sosial",
+                    questions: [
+                        {
+                            question: "Temanmu mengunggah foto makanan yang tidak enak menurutmu. Apa komentarmu?",
+                            options: [
+                                { text: "Eww! Makanan itu menjijikkan!", correct: false, feedback: "Komentar kasar bisa menyakiti perasaan temanmu." },
+                                { text: "Aku lebih suka makanan lain, tapi selamat menikmati!", correct: true, feedback: "Bagus! Kamu menyampaikan pendapat dengan sopan." },
+                                { text: "❤️", correct: false, feedback: "Lebih baik beri komentar yang jujur tapi sopan." },
+                                { text: "Diam saja tanpa berkomentar", correct: false, feedback: "Terkadang diam lebih baik daripada komentar negatif." }
+                            ]
+                        },
+                        {
+                            question: "Ada orang yang salah mengeja dalam komentarnya. Apa yang kamu lakukan?",
+                            options: [
+                                { text: "Hahaha bisa nulis nggak sih? Goblok!", correct: false, feedback: "Komentar merendahkan seperti ini sangat tidak baik." },
+                                { text: "Sepertinya ada typo di kata itu", correct: true, feedback: "Bagus! Kamu memberi tahu dengan cara yang sopan." },
+                                { text: "Biarin aja, nggak perlu dikoreksi", correct: false, feedback: "Jika bisa membantu dengan sopan, kenapa tidak?" },
+                                { text: "Screenshoot dan sebarkan ke grup lain", correct: false, feedback: "Ini sama dengan membully orang tersebut." }
+                            ]
+                        },
+                        {
+                            question: "Kamu tidak setuju dengan pendapat seseorang di internet. Bagaimana meresponnya?",
+                            options: [
+                                { text: "Kamu salah total! Bodoh banget sih!", correct: false, feedback: "Menghina bukan cara yang baik untuk diskusi." },
+                                { text: "Menurutku..., karena... Bagaimana pendapatmu?", correct: true, feedback: "Sempurna! Kamu menyampaikan pendapat dengan argumen dan tetap terbuka." },
+                                { text: "Diem aja kalo nggak ngerti!", correct: false, feedback: "Bahasa kasar tidak pantas digunakan." },
+                                { text: "Beri dislike/emoji marah tanpa komentar", correct: false, feedback: "Lebih baik sampaikan pendapat dengan kata-kata yang baik." }
+                            ]
+                        },
+                        {
+                            question: "Berikut ini termasuk komentar yang baik di internet, kecuali:",
+                            options: [
+                                { text: "Menggunakan bahasa yang sopan", correct: false },
+                                { text: "Memberi pujian yang tulus", correct: false },
+                                { text: "Menghina orang lain yang berbeda pendapat", correct: true, feedback: "Betul! Menghina orang lain adalah perilaku yang tidak baik." },
+                                { text: "Menyampaikan kritik dengan konstruktif", correct: false }
+                            ]
+                        },
+                        {
+                            question: "Apa yang harus dilakukan jika ada yang membully temanmu online?",
+                            options: [
+                                { text: "Ikut membully karena lucu", correct: false, feedback: "Jangan pernah ikut bullying! Itu sangat menyakitkan." },
+                                { text: "Diam saja biar tidak ribut", correct: false, feedback: "Kadang kita perlu membela teman yang dibully." },
+                                { text: "Laporkan ke admin/media sosial", correct: true, feedback: "Tindakan tepat! Cyberbullying harus dilaporkan." },
+                                { text: "Membalas dengan kata-kata kasar", correct: false, feedback: "Membalas dengan kasar hanya memperkeruh situasi." }
+                            ]
+                        }
+                    ]
+                },
+                { // Level 3 - Mengenali Hoaks
+                    title: "Mengenali Hoaks", 
+                    description: "Identifikasi mana informasi yang benar dan yang hoaks",
+                    questions: [
+                        {
+                            question: "Ada pesan berantai: 'Anak kecil diculik di mall, sebarkan ke semua grup!' Apa yang kamu lakukan?",
+                            options: [
+                                { text: "Segera sebarkan ke semua grup yang kamu ikuti", correct: false, feedback: "Jangan langsung sebarkan! Cek kebenarannya dulu." },
+                                { text: "Cari info di portal berita resmi apakah benar terjadi", correct: true, feedback: "Tepat! Selalu verifikasi informasi sebelum menyebarkan." },
+                                { text: "Tidak peduli karena tidak kenal korban", correct: false, feedback: "Lebih baik verifikasi daripada tidak peduli sama sekali." },
+                                { text: "Seleksi grup yang akan dikirim", correct: false, feedback: "Tetap harus dicek kebenarannya terlebih dahulu." }
+                            ]
+                        },
+                        {
+                            question: "Ciri-ciri hoaks biasanya adalah, kecuali:",
+                            options: [
+                                { text: "Menggunakan sumber yang bisa dipercaya", correct: true, feedback: "Benar! Berita yang bersumber jelas biasanya lebih terpercaya." },
+                                { text: "Kalimatnya dramatis dan memaksa untuk disebarkan", correct: false },
+                                { text: "Tidak ada nama penulis/tanggal yang jelas", correct: false },
+                                { text: "Menggunakan foto yang tidak berhubungan", correct: false }
+                            ]
+                        },
+                        {
+                            question: "Apa yang harus dilakukan jika menerima informasi mencurigakan?",
+                            options: [
+                                { text: "Sebarkan dulu, nanti dicek kebenarannya", correct: false, feedback: "Berbahaya! Informasi palsu yang disebar bisa merugikan." },
+                                { text: "Cari tahu kebenarannya dulu sebelum menyebarkan", correct: true, feedback: "Sangat bijak! Selalu verifikasi informasi." },
+                                { text: "Simpan untuk diri sendiri saja", correct: false, feedback: "Lebih baik dilaporkan sebagai hoaks jika terbukti palsu." },
+                                { text: "Modifikasi sedikit lalu sebarkan", correct: false, feedback: "Tetap tidak etik menyebarkan informasi yang tidak jelas." }
+                            ]
+                        },
+                        {
+                            question: "Cara terbaik untuk memeriksa kebenaran berita adalah:",
+                            options: [
+                                { text: "Lihat jumlah like dan share di media sosial", correct: false, feedback: "Banyak like/share tidak menjamin kebenaran berita." },
+                                { text: "Cek di situs berita resmi atau fact-checking", correct: true, feedback: "Tepat! Sumber resmi adalah cara terbaik verifikasi." },
+                                { text: "Tanya teman yang aktif di media sosial", correct: false, feedback: "Teman belum tentu memiliki informasi yang valid." },
+                                { text: "Lihat panjang pendeknya berita", correct: false, feedback: "Panjang berita tidak menentukan kebenarannya." }
+                            ]
+                        },
+                        {
+                            question: "Jika menemukan hoaks tentang vaksin, apa yang harus dilakukan?",
+                            options: [
+                                { text: "Sebarkan sebagai contoh berita palsu", correct: false, feedback: "Berbahaya! Orang mungkin tidak baca sampai bawah dan percaya hoaksnya." },
+                                { text: "Laporkan ke platform media sosial", correct: true, feedback: "Benar! Hoaks berbahaya harus dilaporkan." },
+                                { text: "Simpan untuk koleksi pribadi", correct: false, feedback: "Tidak membantu memerangi misinformasi." },
+                                { text: "Hanya beri komentar 'Ini hoaks'", correct: false, feedback: "Lebih baik laporkan secara resmi." }
+                            ]
+                        }
+                    ]
+                }
+            ],
+            
+            characterImages: {
+                sandi: "https://placehold.co/200/3b82f6/ffffff?text=Sandi",
+                etika: "https://placehold.co/200/10b981/ffffff?text=Etika",
+                hoaks: "https://placehold.co/200/8b5cf6/ffffff?text=Hoaks"
+            },
+            
+            characterNames: {
+                sandi: "Sandi Si Cerdas",
+                etika: "Etika Si Bijak",
+                hoaks: "Hoaks Si Peka"
+            }
+        };
+        
+        // DOM Elements
+        const homeScreen = document.getElementById('home-screen');
+        const characterScreen = document.getElementById('character-screen');
+        const levelScreen = document.getElementById('level-screen');
+        const questionScreen = document.getElementById('question-screen');
+        const completeScreen = document.getElementById('complete-screen');
+        
+        // Game Functions
+        function startGame() {
+            homeScreen.classList.add('hidden');
+            characterScreen.classList.remove('hidden');
+        }
+        
+        function backToHome() {
+            characterScreen.classList.add('hidden');
+            homeScreen.classList.remove('hidden');
+        }
+        
+        function backToCharacters() {
+            levelScreen.classList.add('hidden');
+            characterScreen.classList.remove('hidden');
+        }
+        
+        function selectCharacter(character) {
+            gameData.selectedCharacter = character;
+            
+            // Update character info in level screen
+            document.getElementById('selected-character-img').src = gameData.characterImages[character];
+            document.getElementById('selected-character-img').alt = gameData.characterNames[character];
+            document.getElementById('selected-character-name').textContent = gameData.characterNames[character];
+            
+            // Update character info in question screen
+            document.getElementById('game-character-img').src = gameData.characterImages[character];
+            document.getElementById('game-character-img').alt = gameData.characterNames[character];
+            
+            // Update character info in complete screen
+            document.getElementById('character-complete-img').src = gameData.characterImages[character];
+            document.getElementById('character-complete-img').alt = gameData.characterNames[character] + " merayakan";
+            
+            characterScreen.classList.add('hidden');
+            levelScreen.classList.remove('hidden');
+            
+            updateProgressBars();
+        }
+        
+        function startLevel(level) {
+            gameData.currentLevel = level;
+            gameData.currentQuestion = 0;
+            gameData.score = 0;
+            gameData.correctAnswers = 0;
+            
+            // Update UI for level start
+            document.getElementById('level-title').textContent = gameData.levels[level-1].title;
+            document.getElementById('level-description').textContent = gameData.levels[level-1].description;
+            document.getElementById('score').textContent = gameData.score;
+            document.getElementById('question-counter').textContent = `1/${gameData.levels[level-1].questions.length}`;
+            document.getElementById('level-progress').style.width = '20%';
+            document.getElementById('level-progress').className = 'progress-bar bg-blue-500 h-3 rounded-full';
+            
+            levelScreen.classList.add('hidden');
+            questionScreen.classList.remove('hidden');
+            
+            loadQuestion();
+        }
+        
+        function loadQuestion() {
+            const levelData = gameData.levels[gameData.currentLevel-1];
+            const questionData = levelData.questions[gameData.currentQuestion];
+            
+            document.getElementById('question-content').innerHTML = `
+                <div class="bg-blue-50 p-4 rounded-lg mb-4">
+                    <h3 class="text-lg font-semibold text-gray-800">${questionData.question}</h3>
+                </div>
+            `;
+            
+            const answerOptions = document.getElementById('answer-options');
+            answerOptions.innerHTML = '';
+            
+            questionData.options.forEach((option, index) => {
+                const optionElement = document.createElement('button');
+                optionElement.className = 'bg-white border-2 border-blue-100 hover:border-blue-300 rounded-lg p-4 text-left transition-colors';
+                optionElement.innerHTML = option.text;
+                optionElement.onclick = () => selectAnswer(index);
+                answerOptions.appendChild(optionElement);
+            });
+            
+            document.getElementById('feedback-area').classList.add('hidden');
+            document.getElementById('next-button-area').classList.add('hidden');
+            
+            // Update question counter
+            document.getElementById('question-counter').textContent = `${gameData.currentQuestion+1}/${levelData.questions.length}`;
+            document.getElementById('level-progress').style.width = `${((gameData.currentQuestion)/levelData.questions.length)*100}%`;
+        }
+        
+        function selectAnswer(optionIndex) {
+            const levelData = gameData.levels[gameData.currentLevel-1];
+            const questionData = levelData.questions[gameData.currentQuestion];
+            const selectedOption = questionData.options[optionIndex];
+            
+            // Disable all answer buttons
+            const answerButtons = document.querySelectorAll('#answer-options button');
+            answerButtons.forEach(btn => {
+                btn.disabled = true;
+                btn.classList.remove('border-blue-100', 'hover:border-blue-300');
+                btn.classList.add('border-gray-200');
+                
+                // Highlight correct answer
+                if (questionData.options[btn._optionIndex].correct) {
+                    btn.classList.add('border-green-300', 'bg-green-50');
+                }
+            });
+            
+            // Highlight selected answer
+            answerButtons[optionIndex].classList.add(selectedOption.correct ? 'border-green-500' : 'border-red-500');
+            
+            // Update score and correct answers
+            if (selectedOption.correct) {
+                gameData.score += 20;
+                gameData.correctAnswers++;
+                document.getElementById('score').textContent = gameData.score;
+            }
+            
+            // Show feedback
+            const feedbackArea = document.getElementById('feedback-area');
+            feedbackArea.innerHTML = `
+                <div class="p-4 rounded-lg ${selectedOption.correct ? 'bg-green-100 feedback-correct' : 'bg-red-100 feedback-wrong'}">
+                    <h4 class="font-bold mb-2">${selectedOption.correct ? 'Benar!' : 'Belum tepat'}</h4>
+                    <p class="text-sm">${selectedOption.feedback || ''}</p>
+                </div>
+            `;
+            feedbackArea.classList.remove('hidden');
+            
+            // Show next button
+            document.getElementById('next-button-area').classList.remove('hidden');
+        }
+        
+        function nextQuestion() {
+            gameData.currentQuestion++;
+            const levelData = gameData.levels[gameData.currentLevel-1];
+            
+            if (gameData.currentQuestion < levelData.questions.length) {
+                loadQuestion();
+            } else {
+                // Level completed
+                questionScreen.classList.add('hidden');
+                completeScreen.classList.remove('hidden');
+                
+                // Update completion screen
+                document.getElementById('final-score').textContent = gameData.score;
+                document.getElementById('correct-answers').textContent = `${gameData.correctAnswers}/${levelData.questions.length}`;
+                
+                // Calculate stars earned
+                const starsEarned = Math.min(3, Math.floor(gameData.correctAnswers / (levelData.questions.length / 3)));
+                const starsContainer = document.getElementById('stars-earned');
+                starsContainer.innerHTML = '';
+                
+                for (let i = 0; i < starsEarned; i++) {
+                    const star = document.createElement('span');
+                    star.textContent = '⭐';
+                    starsContainer.appendChild(star);
+                }
+                
+                // Update progress for this level
+                const progressPercentage = Math.floor((gameData.correctAnswers / levelData.questions.length) * 100);
+                document.getElementById(`progress-level${gameData.currentLevel}`).style.width = `${progressPercentage}%`;
+                
+                // Set color based on performance
+                let progressColor;
+                if (progressPercentage < 50) {
+                    progressColor = 'bg-red-500';
+                } else if (progressPercentage < 80) {
+                    progressColor = 'bg-yellow-500';
+                } else {
+                    progressColor = 'bg-green-500';
+                }
+                
+                document.getElementById(`progress-level${gameData.currentLevel}`).className = `progress-bar ${progressColor} h-2 rounded-full`;
+                
+                // Show or hide next level button
+                const nextLevelBtn = document.getElementById('next-level-btn');
+                if (gameData.currentLevel < gameData.levels.length) {
+                    nextLevelBtn.style.display = 'inline-block';
+                    nextLevelBtn.onclick = () => startLevel(gameData.currentLevel + 1);
+                } else {
+                    nextLevelBtn.style.display = 'none';
+                }
+            }
+        }
+        
+        function backToLevels() {
+            completeScreen.classList.add('hidden');
+            levelScreen.classList.remove('hidden');
+            updateProgressBars();
+        }
+        
+        function updateProgressBars() {
+            // This function would update the progress bars based on saved progress
+            // In a full implementation, you would save progress to localStorage
+            // For now, we'll just update level 1 with some progress
+            document.getElementById('progress-level1').style.width = '60%';
+            document.getElementById('progress-level1').className = 'progress-bar bg-green-500 h-2 rounded-full';
+            
+            document.getElementById('progress-level2').style.width = '40%';
+            document.getElementById('progress-level2').className = 'progress-bar bg-yellow-500 h-2 rounded-full';
+            
+            document.getElementById('progress-level3').style.width = '20%';
+            document.getElementById('progress-level3').className = 'progress-bar bg-red-500 h-2 rounded-full';
+        }
+        
+        // Initialize
+        updateProgressBars();
+    </script>
+</body>
+</html>
